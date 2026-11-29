@@ -282,7 +282,7 @@ const tech = {
         if (tech.isGunChoice && tech.buffedGun === b.inventoryGun) dmg *= 1 + 0.3 * b.inventory.length
         if (tech.isPeerReview) dmg *= 1 + 0.044 * tech.peerReviewDamage
         if (tech.isFlyDamage && !m.onGround && m.cycle- m.lastOnGroundCycle > 60) dmg *= 2.11
-        if (tech.isDemineralization) dmg *= 1 + 0.08 * tech.mineralization
+        if (tech.isDemineralization || tech.isFlankMineralization) dmg *= 1 + 0.08 * tech.mineralization
         if (tech.isDoubleAmmoUse) dmg *= 2
         if (tech.isJunkDNA) dmg *= 1 + tech.aproxJunkRatio
         if (tech.removeTechDamage > 1) dmg *= tech.removeTechDamage
@@ -290,7 +290,7 @@ const tech = {
         return dmg * tech.slowFire * tech.aimDamage
     },
     duplicationChance() {
-        return Math.min(Math.max(0 + (tech.isPowerUpsVanish ? 0.25 : 0) + (tech.isStimulatedEmission ? 0.3 : 0) + tech.cancelCount * 0.0115 + tech.duplicateChance + m.duplicateChance + tech.fieldDuplicate + tech.cloakDuplication + (tech.isAnthropicTech && tech.isDeathAvoidedThisLevel ? 0.5 : 0)),1.11)
+        return Math.min(Math.max(0 + (tech.isPowerUpsVanish ? 0.25 : 0) + (tech.isStimulatedEmission ? 0.3 : 0) + tech.cancelCount * 0.0115 + tech.duplicateChance + m.duplicateChance + tech.fieldDuplicate + tech.cloakDuplication + (tech.isAnthropicTech && tech.isDeathAvoidedThisLevel ? 0.5 : 0) + (tech.isFlankDuplication ? tech.flankDuplication/1000 : 0)),1.11)
     },
     isScaleMobsWithDuplication: false,
     maxDuplicationEvent() {
@@ -3033,7 +3033,7 @@ const tech = {
         },
         {
             name: "supercapacitor",
-            description: "increase your <strong>maximum</strong> <strong class='color-f'>energy</strong> by <strong>220</strong><br>take <strong>30%</strong> more <strong class='color-harm'>harm</strong> above 65% of your maximum <strong class='color-f'>energy</strong>",
+            description: "increase your <strong>maximum</strong> <strong class='color-f'>energy</strong> by <strong>150</strong><br>take <strong>20%</strong> more <strong class='color-harm'>harm</strong> above 90% of your maximum <strong class='color-f'>energy</strong>",
             maxCount: 1,
             count: 0,
             frequency: 1,
@@ -5095,10 +5095,10 @@ const tech = {
             description: `mobs drop way more ${powerUps.orb.boost(1)}`,
             maxCount: 1,
             count: 0,
-            frequency: 2,
-            frequencyDefault: 2,
-            allowed() { return tech.isLooting },
-            requires: "looting",
+            frequency: 1,
+            frequencyDefault: 1,
+            allowed() { return true },
+            requires: "",
             effect() {
                 tech.isBoostPowerUps = true
             },
@@ -5111,8 +5111,8 @@ const tech = {
             description: `${powerUps.orb.boost(1)} grant an additional <strong>${(75)}%</strong> <strong class='color-d'>damage</strong><br>but their <strong>duration</strong> is reduced by <strong>1</strong> second`,
             maxCount: 9,
             count: 0,
-            frequency: 3,
-            frequencyDefault: 3,
+            frequency: 2,
+            frequencyDefault: 2,
             allowed() { return tech.isBoostPowerUps || tech.isQuantumJump || tech.isRebarStunBoost },
             requires: "boost drop rate increase tech",
             effect() {
@@ -5129,8 +5129,8 @@ const tech = {
             description: `${powerUps.orb.boost(1)} grant <strong>60%</strong> harm reduction<br>for their duration`,
             maxCount: 1,
             count: 0,
-            frequency: 3,
-            frequencyDefault: 3,
+            frequency: 2,
+            frequencyDefault: 2,
             allowed() { return tech.isBoostPowerUps || tech.isQuantumJump || tech.isRebarStunBoost},
             requires: "boost drop rate increase tech",
             effect() {
@@ -5145,10 +5145,10 @@ const tech = {
             description: "after mobs <strong>die</strong> existing <strong>power ups</strong><br><strong>collide</strong> to form new <strong>power ups</strong>",
             maxCount: 1,
             count: 0,
-            frequency: 2,
-            frequencyDefault: 2,
-            allowed() { return tech.isLooting && !tech.isTreasure && !tech.isExoticParts },
-            requires: "looting, not treasure, exotic particles",
+            frequency: 1,
+            frequencyDefault: 1,
+            allowed() { return !tech.isTreasure && !tech.isExoticParts },
+            requires: "not treasure, exotic particles",
             effect() {
                 tech.collidePowerUps = true
             },
@@ -5466,14 +5466,14 @@ const tech = {
         // },
         {
             name: "caliber",
-            description: `<strong>rivets</strong>, <strong>needles</strong>, <strong>super balls</strong>, <strong>nails</strong>, and <strong>flank bullets</strong><br>have <strong>16%</strong> increased mass and physical <strong class='color-d'>damage</strong>`,
+            description: `<strong>rivets</strong>, <strong>needles</strong>, <strong>super balls</strong>, and <strong>nails</strong><br>have <strong>16%</strong> increased mass and physical <strong class='color-d'>damage</strong>`,
             isGunTech: true,
             maxCount: 9,
             count: 0,
             frequency: 2,
             frequencyDefault: 2,
             allowed() {
-                return tech.isMineDrop + tech.nailBotCount + tech.fragments + tech.nailsDeathMob + (tech.haveGunCheck("super balls") + (tech.haveGunCheck("mine") && !tech.isLaserMine) + (tech.haveGunCheck("nail gun")) + tech.isNeedles + tech.isNailShot + tech.isRivets + tech.isShotgunFireEverything + (tech.haveGunCheck("rebar") && tech.isRebarBlockNails) + tech.haveGunCheck("flank")) * 2 > 1
+                return tech.isMineDrop + tech.nailBotCount + tech.fragments + tech.nailsDeathMob + (tech.haveGunCheck("super balls") + (tech.haveGunCheck("mine") && !tech.isLaserMine) + (tech.haveGunCheck("nail gun")) + tech.isNeedles + tech.isNailShot + tech.isRivets + tech.isShotgunFireEverything + (tech.haveGunCheck("rebar") && tech.isRebarBlockNails)) * 2 > 1
             },
             requires: "nails, nail gun, rivets, shotgun",
             effect() {
@@ -6825,14 +6825,14 @@ const tech = {
         {
             name: "anti-shear topology",
             link: `<a target="_blank" href='https://en.wikipedia.org/wiki/Topology' class="link">anti-shear topology</a>`,
-            description: "some <strong>projectiles</strong> last <strong>30% longer</strong><br><em style = 'font-size: 80%'>drone, spore, worm, missile, foam, wave, neutron, ice, flank</em>",
+            description: "some <strong>projectiles</strong> last <strong>30% longer</strong><br><em style = 'font-size: 80%'>drone, spore, worm, missile, foam, wave, neutron, ice</em>",
             isGunTech: true,
             maxCount: 3,
             count: 0,
             frequency: 2,
             frequencyDefault: 2,
             allowed() {
-                return m.fieldUpgrades[m.fieldMode].name === "molecular assembler" || tech.haveGunCheck("spores") || tech.haveGunCheck("drones") || tech.haveGunCheck("missiles") || tech.haveGunCheck("foam") || tech.haveGunCheck("matter wave") || tech.isNeutronBomb || tech.isIceField || tech.isIceShot || tech.relayIce || tech.isNeedleIce || tech.blockingIce > 1 || tech.isSporeWorm || tech.foamBotCount > 1 || tech.isShotgunFireEverything || tech.haveGunCheck("flank")
+                return m.fieldUpgrades[m.fieldMode].name === "molecular assembler" || tech.haveGunCheck("spores") || tech.haveGunCheck("drones") || tech.haveGunCheck("missiles") || tech.haveGunCheck("foam") || tech.haveGunCheck("matter wave") || tech.isNeutronBomb || tech.isIceField || tech.isIceShot || tech.relayIce || tech.isNeedleIce || tech.blockingIce > 1 || tech.isSporeWorm || tech.foamBotCount > 1 || tech.isShotgunFireEverything
             },
             requires: "drones, spores, missiles, foam, matter wave, neutron bomb, ice IX, flank",
             effect() {
@@ -8007,7 +8007,7 @@ const tech = {
         },
         {
             name: "BLEVE",
-            description: "increase <strong class='color-blast'>detonation</strong> <strong class='color-d'>damage</strong> by <strong>250%</strong><br><strong class='color-blast'>detonations</strong> cause you <strong class='color-harm'>harm</strong>",
+            description: "increase <strong class='color-blast'>detonation</strong> <strong class='color-d'>damage</strong> by <strong>275%</strong><br><strong class='color-blast'>detonations</strong> cause you <strong class='color-harm'>harm</strong>",
             isGunTech: true,
             maxCount: 1,
             count: 0,
@@ -8334,63 +8334,159 @@ const tech = {
             }
         },
         {
-            name: "vector direction",
-            description: "<strong>flank</strong> shoots a third <strong>orb</strong><br>but uses <strong>30%</strong> more <strong class='color-f'>energy</strong> per shot",
+            name: "scalar product",
+            description: "<strong>flank</strong> has a <strong>crouch-shot</strong><br>that shoots 1 plasma <strong>upward</strong>",
             isGunTech: true,
             maxCount: 1,
             count: 0,
             frequency: 2,
             frequencyDefault: 2,
             allowed() {
-                return tech.haveGunCheck("flank") && !tech.isFlankExtraBack
+                return tech.haveGunCheck("flank") && !tech.isFlankCrouchAim
             },
-            requires: "flank, not Archie's law",
+            requires: "flank, not antiparallel vector",
             effect() {
-                tech.isFlank3Orb = true;
+                tech.isFlankCrouchUp = true;
             },
             remove() {
-                tech.isFlank3Orb = false;
+                tech.isFlankCrouchUp = false;
             }
         },
         {
             name: "antiparallel vector",
-            description: "<strong>flank orbs</strong> shoot an extra <strong>bullet</strong> heading <strong>backwards</strong><br>but <strong>flank</strong> uses <strong>50%</strong> more <strong class='color-f'>energy</strong> per shot",
+            description: "<span style = 'font-size:85%;'><strong>flank</strong> has a <strong>crouch-shot</strong> that can be <strong>aimed</strong> by <strong>moving</strong><br>but deals <strong>50%</strong> less <strong class='color-d'>damage</strong> and uses <strong>50%</strong> more <strong class='color-f'>energy</strong></span>",
             isGunTech: true,
             maxCount: 1,
             count: 0,
             frequency: 2,
             frequencyDefault: 2,
             allowed() {
-                return tech.haveGunCheck("flank") && !tech.isFlank3Orb
+                return tech.haveGunCheck("flank") && !tech.isFlankCrouchUp
             },
-            requires: "flank, not Byerlee's law",
+            requires: "flank, not scalar product",
             effect() {
-                tech.isFlankExtraBack = true;
+                tech.isFlankCrouchAim = true;
             },
             remove() {
-                tech.isFlankExtraBack = false;
+                tech.isFlankCrouchAim = false;
+            }
+        },
+        {
+            name: "jitterbug transformation",
+            description: "<strong>flank</strong> uses <strong>175%</strong> more <strong class='color-f'>energy</strong><br>but deals <strong>100%</strong> more <strong class='color-d'>damage</strong>",
+            isGunTech: true,
+            maxCount: 1,
+            count: 0,
+            frequency: 2,
+            frequencyDefault: 2,
+            allowed() {
+                return tech.haveGunCheck("flank") && !tech.isFlankSplit && !tech.isFlankMineralization
+            },
+            requires: "flank, not stellation, energy flux",
+            effect() {
+                tech.isFlankBig = true;
+            },
+            remove() {
+                tech.isFlankBig = false;
+            }
+        },
+        {
+            name: "stellation",
+            description: "initial <strong>flank</strong> plasma <strong>splits</strong><br>into <strong>3</strong> weaker <strong>plasmas</strong>",
+            isGunTech: true,
+            maxCount: 1,
+            count: 0,
+            frequency: 2,
+            frequencyDefault: 2,
+            allowed() {
+                return tech.haveGunCheck("flank") && !tech.isFlankBig && !tech.isFlankMineralization
+            },
+            requires: "flank, not jitterbug, energy flux",
+            effect() {
+                tech.isFlankSplit = true;
+            },
+            remove() {
+                tech.isFlankSplit = false;
             }
         },
         {
             name: "energy flux",
-            description: "<strong>flank orbs</strong> generate <strong class='color-f'>energy</strong> on contact with <strong>mobs</strong><br>but <strong>flank</strong> bullets deal <strong>33%</strong> less <strong class='color-d'>damage</strong>",
+            description: "<span style = 'font-size:90%;'><strong>flank</strong> deals <strong>40%</strong> less <strong class='color-d'>damage</strong>, but increases<br><strong class='color-d'>damage</strong> by <strong>8%</strong> on hit, of which <strong>15%</strong> is lost per second</span>",
             isGunTech: true,
             maxCount: 1,
             count: 0,
             frequency: 2,
             frequencyDefault: 2,
             allowed() {
-                return tech.haveGunCheck("flank") && !tech.isFlankPierce
+                return tech.haveGunCheck("flank") && !tech.isFlankBig && !tech.isFlankSplit
             },
-            requires: "flank, not intersection",
+            requires: "flank, not jitterbug, stellation",
             effect() {
-                tech.isFlankOrbEnergy = true;
+                tech.isFlankMineralization = true;
             },
             remove() {
-                tech.isFlankOrbEnergy = false;
+                tech.isFlankMineralization = false;
             }
         },
         {
+            name: "cloning vector",
+            description: "<span style = 'font-size:85%;'><strong>flank</strong> deals <strong>40%</strong> less <strong class='color-d'>damage</strong> and doesn't increase <strong class='color-d'>damage</strong><br>instead increases <strong class='color-dup'>duplication</strong> chance by <strong>0.1%</strong> on hit</span>",
+            isGunTech: true,
+            maxCount: 1,
+            count: 0,
+            frequency: 2,
+            frequencyDefault: 2,
+            allowed() {
+                return tech.haveGunCheck("flank") && tech.isFlankMineralization
+            },
+            requires: "flank, energy flux",
+            effect() {
+                tech.isFlankDuplication = true;
+            },
+            remove() {
+                tech.isFlankDuplication = false;
+                tech.flankDuplication = 0
+            }
+        },
+        {
+            name: "Newton-Raphson method",
+            description: "<span style = 'font-size:85%;'><strong>flank</strong> plasma moves much slower and turns much faster<br>but accelerates and loses turn speed over time</span>",
+            isGunTech: true,
+            maxCount: 1,
+            count: 0,
+            frequency: 2,
+            frequencyDefault: 2,
+            allowed() {
+                return tech.haveGunCheck("flank") && !tech.isFlankNoTurn
+            },
+            requires: "flank, not vector direction",
+            effect() {
+                tech.isFlankAccelerate = true;
+            },
+            remove() {
+                tech.isFlankAccelerate = false;
+            }
+        },
+        /*{
+            name: "vector direction",
+            description: "<strong>flank</strong> plasma no longer <strong>turns</strong><br>but deals <strong>150%</strong> more <strong class='color-d'>damage</strong>",
+            isGunTech: true,
+            maxCount: 1,
+            count: 0,
+            frequency: 2,
+            frequencyDefault: 2,
+            allowed() {
+                return tech.haveGunCheck("flank") && !tech.isFlankAccelerate
+            },
+            requires: "flank, not Newton-Raphson method",
+            effect() {
+                tech.isFlankNoTurn = true;
+            },
+            remove() {
+                tech.isFlankNoTurn = false;
+            }
+        },*/
+        /*{
             name: "intersection",
             link: `<a target="_blank" href='https://en.wikipedia.org/wiki/Intersection_(geometry)' class="link">intersection</a>`,
             description: "<strong>flank</strong> bullets can pierce through a single <strong>mob</strong><br>but deal <strong>18%</strong> less <strong class='color-d'>damage</strong>",
@@ -8409,65 +8505,7 @@ const tech = {
             remove() {
                 tech.isFlankPierce = false;
             }
-        },
-        {
-            name: "Newton–Raphson method",
-            description: "flank's <strong>crouch-shot</strong> is replaced by a <strong>line</strong><br>that uses <strong>75%</strong> of your <strong class='color-f'>energy</strong> and fires<br><strong class='color-d'>very damaging bullets</strong> on contact with <strong>mobs</strong>",
-            isGunTech: true,
-            maxCount: 1,
-            count: 0,
-            frequency: 2,
-            frequencyDefault: 2,
-            allowed() {
-                return tech.haveGunCheck("flank")
-            },
-            requires: "flank",
-            effect() {
-                tech.isFlankCambriaSwordWeaponSevenChargeShot = true;
-            },
-            remove() {
-                tech.isFlankCambriaSwordWeaponSevenChargeShot = false;
-            }
-        },
-        {
-            name: "jitterbug transformation",
-            description: "<strong>flank</strong> bullets deal up to <strong>67%</strong> more <strong class='color-d'>damage</strong><br>based on how still you keep your mouse cursor",
-            isGunTech: true,
-            maxCount: 1,
-            count: 0,
-            frequency: 2,
-            frequencyDefault: 2,
-            allowed() {
-                return tech.haveGunCheck("flank") && !tech.isFlankStellation
-            },
-            requires: "flank, not stellation",
-            effect() {
-                tech.isFlankJitterbug = true;
-            },
-            remove() {
-                tech.isFlankJitterbug = false;
-                tech.jitterbugDamageBoost = 0
-            }
-        },
-        {
-            name: "stellation",
-            description: "<strong>flank</strong> uses <strong>12%</strong> less <strong class='color-f'>energy</strong><br>but move <strong>15%</strong> slower and become slightly inaccurate",
-            isGunTech: true,
-            maxCount: 9,
-            count: 0,
-            frequency: 2,
-            frequencyDefault: 2,
-            allowed() {
-                return tech.haveGunCheck("flank")
-            },
-            requires: "flank, not jitterbug transformation",
-            effect() {
-                tech.isFlankStellation++
-            },
-            remove() {
-                tech.isFlankStellation = 0
-            }
-        },
+        },*/
         //************************************************** 
         //************************************************** field
         //************************************************** tech
@@ -8482,9 +8520,9 @@ const tech = {
             frequency: 3,
             frequencyDefault: 3,
             allowed() {
-                return (m.fieldUpgrades[m.fieldMode].name === "standing wave" || m.fieldUpgrades[m.fieldMode].name === "pilot wave") && (build.isExperimentSelection || powerUps.research.count > 1)
+                return (m.fieldUpgrades[m.fieldMode].name === "standing wave" || m.fieldUpgrades[m.fieldMode].name === "pilot wave" || m.fieldUpgrades[m.fieldMode].name === "metascience") && (build.isExperimentSelection || powerUps.research.count > 1)
             },
-            requires: "standing wave or pilot wave",
+            requires: "standing wave, pilot wave or metascience",
             effect() {
                 tech.harmonicEnergy = 1
                 m.setMaxEnergy()
@@ -8668,9 +8706,9 @@ const tech = {
             frequency: 3,
             frequencyDefault: 3,
             allowed() {
-                return (m.fieldUpgrades[m.fieldMode].name === "pilot wave" || m.fieldUpgrades[m.fieldMode].name === "perfect diamagnetism" || m.fieldUpgrades[m.fieldMode].name === "negative mass") && (build.isExperimentSelection || powerUps.research.count > 3)
+                return (m.fieldUpgrades[m.fieldMode].name === "pilot wave" || m.fieldUpgrades[m.fieldMode].name === "perfect diamagnetism" || m.fieldUpgrades[m.fieldMode].name === "negative mass" || m.fieldUpgrades[m.fieldMode].name === "metascience") && (build.isExperimentSelection || powerUps.research.count > 3)
             },
-            requires: "perfect diamagnetism, negative mass, pilot wave",
+            requires: "perfect diamagnetism, negative mass, pilot wave, metascience",
             effect() {
                 tech.isFieldHarmReduction = true
                 for (let i = 0; i < 2; i++) {
@@ -8913,9 +8951,9 @@ const tech = {
             isNonRefundable: true,
             // isExperimentHide: true,
             allowed() {
-                return powerUps.research.count > 1 && m.fieldUpgrades[m.fieldMode].name === "molecular assembler"
+                return powerUps.research.count > 1 && (m.fieldUpgrades[m.fieldMode].name === "molecular assembler" || m.fieldUpgrades[m.fieldMode].name === "metascience")
             },
-            requires: "NOT EXPERIMENT MODE, molecular assembler",
+            requires: "NOT EXPERIMENT MODE, molecular assembler, metascience",
             effect: () => {
                 for (let i = 0; i < 2; i++) {
                     if (powerUps.research.count > 0) powerUps.research.changeRerolls(-1)
@@ -8939,9 +8977,9 @@ const tech = {
             isNonRefundable: true,
             // isExperimentHide: true,
             allowed() {
-                return powerUps.research.count > 2 && m.fieldUpgrades[m.fieldMode].name === "molecular assembler"
+                return powerUps.research.count > 2 && (m.fieldUpgrades[m.fieldMode].name === "molecular assembler" || m.fieldUpgrades[m.fieldMode].name === "metascience")
             },
-            requires: "NOT EXPERIMENT MODE, molecular assembler",
+            requires: "NOT EXPERIMENT MODE, molecular assembler, metascience",
             effect: () => {
                 for (let i = 0; i < 3; i++) {
                     if (powerUps.research.count > 0) powerUps.research.changeRerolls(-1)
@@ -9334,9 +9372,9 @@ const tech = {
             frequency: 3,
             frequencyDefault: 3,
             allowed() {
-                return (m.fieldUpgrades[m.fieldMode].name === "time dilation") && (build.isExperimentSelection || powerUps.research.count > 2)
+                return (m.fieldUpgrades[m.fieldMode].name === "time dilation" || m.fieldUpgrades[m.fieldMode].name === "metascience") && (build.isExperimentSelection || powerUps.research.count > 2)
             },
-            requires: "time dilation",
+            requires: "time dilation, metascience",
             effect() {
                 tech.isFastTime = true
                 m.setMovement();
@@ -9548,9 +9586,9 @@ const tech = {
             frequency: 3,
             frequencyDefault: 3,
             allowed() {
-                return (m.fieldUpgrades[m.fieldMode].name === "plasma torch" || m.fieldUpgrades[m.fieldMode].name === "metamaterial cloaking" || m.fieldUpgrades[m.fieldMode].name === "pilot wave") && (build.isExperimentSelection || powerUps.research.count > 1)
+                return (m.fieldUpgrades[m.fieldMode].name === "plasma torch" || m.fieldUpgrades[m.fieldMode].name === "metamaterial cloaking" || m.fieldUpgrades[m.fieldMode].name === "pilot wave" || m.fieldUpgrades[m.fieldMode].name === "metascience") && (build.isExperimentSelection || powerUps.research.count > 1)
             },
-            requires: "cloaking, pilot wave, or plasma torch",
+            requires: "cloaking, pilot wave, plasma torch, metascience",
             effect() {
                 tech.isCloakingDamage = true
                 for (let i = 0; i < 2; i++) {
@@ -9611,9 +9649,9 @@ const tech = {
             frequency: 1,
             frequencyDefault: 1,
             allowed() {
-                return m.fieldUpgrades[m.fieldMode].name === "wormhole" || m.fieldUpgrades[m.fieldMode].name === "pilot wave"
+                return m.fieldUpgrades[m.fieldMode].name === "wormhole" || m.fieldUpgrades[m.fieldMode].name === "pilot wave" || m.fieldUpgrades[m.fieldMode].name === "metascience"
             },
-            requires: "wormhole or pilot wave",
+            requires: "wormhole, pilot wave, metascience",
             effect: () => {
                 tech.wimpCount++
                 spawn.WIMP()
@@ -9690,9 +9728,9 @@ const tech = {
             frequency: 3,
             frequencyDefault: 3,
             allowed() {
-                 return (m.fieldUpgrades[m.fieldMode].name === "negative mass" || m.fieldUpgrades[m.fieldMode].name === "time dilation" || m.fieldUpgrades[m.fieldMode].name === "wormhole") && (build.isExperimentSelection || powerUps.research.count > 3)
+                 return (m.fieldUpgrades[m.fieldMode].name === "negative mass" || m.fieldUpgrades[m.fieldMode].name === "time dilation" || m.fieldUpgrades[m.fieldMode].name === "wormhole" || m.fieldUpgrades[m.fieldMode].name === "metascience") && (build.isExperimentSelection || powerUps.research.count > 3)
             },
-            requires: "wormhole, time dilation, negative mass",
+            requires: "wormhole, time dilation, negative mass, metascience",
             effect() {
                 tech.fieldDuplicate = 0.12
                 powerUps.setDupChance(); //needed after adjusting duplication chance
@@ -12267,6 +12305,15 @@ const tech = {
     bulletSize: null,
     energySiphon: null,
     healthDrain: null,
+    isFlankNoTurn: null,
+    isFlankAccelerate: null,
+    flankDuplication: null,
+    isFlankDuplication: null,
+    isFlankMineralization: null,
+    isFlankSplit: null,
+    isFlankBig: null,
+    isFlankCrouchAim: null,
+    isFlankCrouchUp: null,
     isEjectHighestTech: null,
     martingaleDamage: 0.1,
     isMartingale: null,
@@ -12274,10 +12321,6 @@ const tech = {
     isJunkDNA: null,
     isExtraGunTech: null,
     isExplodeContact: null,
-    isFlankStellation: 0,
-    jitterbugDamageBoost: 0,
-    jitterbugLastMousePos: {x:0,y:0},
-    isFlankJitterbug: null,
     mineralization: 0,
     isDemineralization: null,
     isRemineralization: null,
@@ -12292,11 +12335,6 @@ const tech = {
     isDeathCountdown: null,
     rebarControlRodSpamCount: 0,
     isRebarControlRodSpam: null,
-    isFlankCambriaSwordWeaponSevenChargeShot: null,
-    isFlankPierce: false,
-    isFlankOrbEnergy: null,
-    isFlankExtraBack: null,
-    isFlank3Orb: null,
     isPWBlockDecay: null,
     isPWTransferBlocks: null,
     isDeBroglie: null,

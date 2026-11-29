@@ -1,3 +1,38 @@
+# flank rework (2026/11/29)
+- completely reworked flank and removed its previous tech
+- added 1 new field:
+- - metascience: you have no field, but up to 2 research power ups spawn at the end of each level
+- added 7 new tech:
+- - scalar product: gives flank a crouch-shot that shoots a single projectile upwards
+- - antiparallel vector: gives flank a crouch-shot that uses more energy and deals less damage, but can be aimed by moving
+- - jitterbug transformation: flank fires larger, stronger, faster projectiles but uses far more energy
+- - stellation: initial flank projectiles split into 3 weaker ones instead of piercing
+- - energy flux: flank does much less damage, but increases damage to everything for each enemy it hits
+- - cloning vector: flank does much less damage, energy flux instead permanently increases duplication chance
+- - vector direction: flank projectiles no longer home, but deal significantly more damage
+- added 2 new mobs:
+- - fluid: able to pass through other mobs
+- - uzi: aims at you for a moment, then stop turning and fires a spray of projectiles in that direction until you're out of sight
+- added 1 new boss:
+- - uziBoss: big uzi thats invincible unless shooting, stops shooting after a few seconds, and has mini-uzis orbiting it shooting occasional projectiles
+- completely redid tripwireBoss' physics properties and readded it to the boss pool
+- rebar pierce damage multiplier increased from 50% to 80%
+- fixed rebar being unable to hit mobs that spawned after the projectile was shot
+- BLEVE now deals half as much self-harm, damage increase buffed from 250% to 275%
+- negative mass harm reduction decreased from 55% to 15%
+- ported field-based energy bar colors
+- added custom field energy bar colors for standing wave, pilot wave and wormhole
+- supercapacitor now increases harm taken by 20% above 90% energy, instead of by 30% above 65% energy, but energy increase reduced from 220 to 100
+- furnace tech now deals slightly less self-harm when out of research
+- metamaterial cloaking no longer gives 50% harm reduction to collisions
+- powerUpBoss and powerUpBossBaby no longer steal tech, but deal 30% more colliision damage instead
+- zero point energy, tessellation, bot manufacturing, bot prototypes, Lorentz transformation, dynamical systems, WIMPs and virtual particles can now also be taken if your field is metascience
+- healBoss can no longer heal itself
+- exciton and collider no longer require looting
+- boidCulture now always generates with only 1 ring
+- boundaryBoss can now spawn fluid mobs
+- reworked springBoss and readded it to the boss pool
+- moved buttonbutton to gimmick maps
 # holy shit c-gon update!!111!1!1 (2026/09/28)
 - fixed quantum Zeno effect and mass-energy equivalence not being properly mutually exclusive
 - nerfed futures exchange from 1.2% duplication chance per cancel to 1.15%
