@@ -1,14 +1,15 @@
-# scope creep (2026/??/??)
+# flank rework (2026/11/29)
 - completely reworked flank and removed its previous tech
 - added 1 new field:
 - - metascience: you have no field, but up to 2 research power ups spawn at the end of each level
-- added 6 new tech:
+- added 7 new tech:
 - - scalar product: gives flank a crouch-shot that shoots a single projectile upwards
 - - antiparallel vector: gives flank a crouch-shot that uses more energy and deals less damage, but can be aimed by moving
 - - jitterbug transformation: flank fires larger, stronger, faster projectiles but uses far more energy
 - - stellation: initial flank projectiles split into 3 weaker ones instead of piercing
 - - energy flux: flank does much less damage, but increases damage to everything for each enemy it hits
 - - cloning vector: flank does much less damage, energy flux instead permanently increases duplication chance
+- - vector direction: flank projectiles no longer home, but deal significantly more damage
 - added 2 new mobs:
 - - fluid: able to pass through other mobs
 - - uzi: aims at you for a moment, then stop turning and fires a spray of projectiles in that direction until you're out of sight
@@ -25,11 +26,16 @@
 - furnace tech now deals slightly less self-harm when out of research
 - metamaterial cloaking no longer gives 50% harm reduction to collisions
 - powerUpBoss and powerUpBossBaby no longer steal tech, but deal 30% more colliision damage instead
-- zero point energy, tessellation, Lorentz transformation, dynamical systems, WIMPs and virtual particles can now also be taken if your field is metascience
+- zero point energy, tessellation, bot manufacturing, bot prototypes, Lorentz transformation, dynamical systems, WIMPs and virtual particles can now also be taken if your field is metascience
 - healBoss can no longer heal itself
 - exciton and collider no longer require looting
-- boidCulture no longer generates with more than 2 layers of rings
+- boidCulture now always generates with only 1 ring
 - boundaryBoss can now spawn fluid mobs
+- reworked springBoss and readded it to the boss pool
+- moved buttonbutton to gimmick maps
+# holy shit c-gon update!!111!1!1 (2026/09/28)
+- fixed quantum Zeno effect and mass-energy equivalence not being properly mutually exclusive
+- nerfed futures exchange from 1.2% duplication chance per cancel to 1.15%
 # whatever (2025/12/17)
 - removed mantisBoss's invulnerability
 - temporarily made tripwireBoss unable to spawn due to being bugged and unbalanced

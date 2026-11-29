@@ -12,9 +12,9 @@ const level = {
     modernPlayableLevels: ["lock", "towers", "flocculation", "gravitron", "substructure", "furnace", "superstructure"],
     cgonLevels: ["descent", "split", "bifurcate"],
     communityLevels: ["stronghold", "basement", "crossfire", "vats", "n-gon", "house", "perplex", "coliseum", "tunnel", "islands"],
-    modernCommunityLevels: ["dripp", "fortress", "commandeer", "clock", "buttonbutton", "downpour", "LaunchSite", "shipwreck"],
+    modernCommunityLevels: ["dripp", "fortress", "commandeer", "clock", "downpour", "LaunchSite", "shipwreck"],
     gimmickLevels: ["run", "temple", "biohazard", "stereoMadness", "yingYang", "staircase", "superNgonBros", "underpass", "cantilever", "tlinat", "ruins",
-    "dojo", "flappyGon", "rings", "trial", "unchartedCave", "corridor"],
+    "dojo", "flappyGon", "rings", "trial", "unchartedCave", "corridor", "buttonbutton"],
     // ace is bugged, crimsonTowers is laggy and possibly infringes copyright
     // unchartedCave is laggy, arena uses non-existent matter functions
     // soft: soft-bodies dont despawn properly on level exit, causing buildup and lag

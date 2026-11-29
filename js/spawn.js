@@ -2,10 +2,10 @@
 const spawn = {
     nonCollideBossList: ["cellBossCulture", "bomberBoss", "powerUpBoss", "orbitalBoss", "spawnerBossCulture", "growBossCulture"],
     // other bosses: finalBoss, slimeFinalBoss, hopMotherBoss, suckerBoss, laserBoss, tetherBoss, bounceBoss, sprayBoss    //these need a particular level to work so they are not included in the random pool
-    randomBossList: ["shieldingBoss", "orbitalBoss", "historyBoss", "shooterBoss", "cellBossCulture", "bomberBoss", "spiderBoss", "launcherBoss", "laserTargetingBoss",
+    randomBossList: [/*"shieldingBoss", "orbitalBoss", "historyBoss", "shooterBoss", "cellBossCulture", "bomberBoss", "spiderBoss", "launcherBoss", "laserTargetingBoss",
         "powerUpBoss", "powerUpBossBaby", "dragonFlyBoss", "streamBoss", "pulsarBoss", "spawnerBossCulture", "grenadierBoss", "growBossCulture", "blinkBoss",
         "snakeSpitBoss", "laserBombingBoss", "blockBoss", "revolutionBoss", "slashBoss", "healBoss", "constraintBoss", "beetleBoss", "timeSkipBoss", "sneakBoss",
-        "laserLayerBoss", "mantisBoss", "snakeBoss", "tripwireBoss", "uziBoss" //"springBoss"
+        "laserLayerBoss", "mantisBoss", "snakeBoss", "tripwireBoss", "uziBoss",*/ "springBoss",
     ],
     bossTypeSpawnOrder: [], //preset list of boss names calculated at the start of a run by the randomSeed
     bossTypeSpawnIndex: 0, //increases as the boss type cycles
@@ -7641,7 +7641,7 @@ const spawn = {
         let me = mob[mob.length - 1];
         me.isBoss = true;
 
-        Matter.Body.setDensity(me, 0.0017); //extra dense //normal is 0.001 //makes effective life much larger
+        Matter.Body.setDensity(me, 0.002); //extra dense //normal is 0.001 //makes effective life much larger
 
         me.seeAtDistance2 = 2000000;
         me.memory = Infinity;
@@ -7655,37 +7655,20 @@ const spawn = {
         };
         me.startingDamageReduction = me.damageReduction = 0.25 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1)
         me.springCount = 0
-        me.nextHealthThreshold = 0.66
-        me.onDamage = function () {
-            if (this.health < this.nextHealthThreshold) {
-                this.health = this.nextHealthThreshold - 0.01
-                this.nextHealthThreshold = Math.floor(this.health * 3) / 3 //0.66,0.33
-                if (this.health > 0.1) this.spawnSprings()
-            }
-        };
+        me.springSpawnCount = 3+Math.floor(simulation.difficulty/5)
+        me.anger = 0
         me.do = function() {
             Matter.Body.setAngularVelocity(this, this.rotateVelocity)
             // this.armor();
             this.seePlayerCheckByDistance();
             this.checkStatus();
             this.attraction();
-            if (this.springCount > 0) {
-                this.damageReduction = 0
-                ctx.beginPath();
-                let vertices = this.vertices;
-                ctx.moveTo(vertices[0].x, vertices[0].y);
-                for (let j = 1; j < vertices.length; j++) ctx.lineTo(vertices[j].x, vertices[j].y);
-                ctx.lineTo(vertices[0].x, vertices[0].y);
-                ctx.lineWidth = 13 + 5 * Math.random();
-                ctx.strokeStyle = `rgba(255,255,255,${0.5+0.2*Math.random()})`;
-                ctx.stroke();
-            } else {
-                this.damageReduction = this.startingDamageReduction
-            }
+            this.damageReduction = this.startingDamageReduction*(1-((this.springCount/this.springSpawnCount)*0.5))
+            if (this.springCount == 0) this.spawnSprings()
         };
         me.spawnSprings = function() {
-            for (let i=0;i<4+Math.floor(simulation.difficulty/4);i++) {
-                spawn.springBossSpring(this.position.x+Math.cos(2*Math.PI*(i/(4+Math.floor(simulation.difficulty/4))))*200, this.position.y+Math.sin(2*Math.PI*(i/(4+Math.floor(simulation.difficulty/4))))*200, 2*Math.PI*(i/(4+Math.floor(simulation.difficulty/4))))
+            for (let i=0;i<this.springSpawnCount;i++) {
+                spawn.springBossSpring(this.position.x+Math.cos(2*Math.PI*(i/this.springSpawnCount))*200, this.position.y+Math.sin(2*Math.PI*(i/this.springSpawnCount))*200, 2*Math.PI*(i/this.springSpawnCount),this.anger)
                 let target = mob[mob.length-1]
 	            consBB[consBB.length] = Constraint.create({
 	                bodyA: this,
@@ -7699,11 +7682,11 @@ const spawn = {
         }
         me.spawnSprings()
     },
-    springBossSpring(x, y, angle = 0, radius = 40) {
+    springBossSpring(x, y, angle = 0, anger = 0, radius = 40) {
         mobs.spawn(x, y, 8, radius, "rgba(66,145,55,0.5)");
         let me = mob[mob.length - 1];
 
-        Matter.Body.setDensity(me, 0.00017); //extra dense //normal is 0.001 //makes effective life much larger
+        Matter.Body.setDensity(me, 0.00017*((anger/7)+1)); //extra dense //normal is 0.001 //makes effective life much larger
 
         me.stroke = "transparent"; //used for drawGhost
         me.frictionAir = 0;
@@ -7715,15 +7698,19 @@ const spawn = {
         me.leaveBody = false;
         me.onDeath = function() {
             this.springBossMaster.springCount--
+            this.springBossMaster.anger++
             this.removeConsBB(); //remove constraint
+            if (Math.random() < Math.min(0.25,2/this.springBossMaster.springSpawnCount)) powerUps.spawn(this.position.x+Math.random(),this.position.y+Math.random(),Math.random()<0.5||m.health==m.maxHealth?(Math.random()<0.16?"research":"ammo"):"heal")
+            spawn.bomb(this.position.x+(Math.random()*200)-100, this.position.y+(Math.random()*200)-100, 9 + Math.ceil(this.radius / 15), 5)
         };
         
-        me.damageReduction = 2 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1)
+        me.damageReduction = 0
         me.do = function() {
             this.checkStatus();
-            const force = Vector.mult(Vector.normalise(Vector.sub({x:this.position.x+Math.cos(this.accelerationAngle),y:this.position.y+Math.sin(this.accelerationAngle)}, this.position)), 0.0012 + (0.00025*Math.sin(m.cycle/this.accelOscillationA)) + (0.00025*Math.sin(m.cycle/this.accelOscillationB)))
+            const force = Vector.mult(Vector.normalise(Vector.sub({x:this.position.x+Math.cos(this.accelerationAngle),y:this.position.y+Math.sin(this.accelerationAngle)}, this.position)), (0.0012*((this.springBossMaster.anger/20)+1)) + (0.00025*Math.sin(m.cycle/this.accelOscillationA)) + (0.00025*Math.sin(m.cycle/this.accelOscillationB)))
             this.force.x += force.x;
             this.force.y += force.y;
+            this.damageReduction = Math.max(2-(this.springBossMaster.anger/(this.springBossMaster.springSpawnCount*2)),0) / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1)
             if (!this.springBossMaster.alive || this.distanceToPlayer() > 30000) this.death()
         };
     },
@@ -8624,7 +8611,7 @@ const spawn = {
             return mod(a + Math.PI, 2*Math.PI) - Math.PI;
         }
     },
-    boidCulture(x,y,radius=20,rings=2) {
+    boidCulture(x,y,radius=20,rings=1) {
         const curCycle = m.cycle
         const colCycle = Math.floor(Math.random()*512)-256
         const angle = 2*Math.PI*Math.random()

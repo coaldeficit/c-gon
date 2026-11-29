@@ -290,7 +290,7 @@ const tech = {
         return dmg * tech.slowFire * tech.aimDamage
     },
     duplicationChance() {
-        return Math.min(Math.max(0 + (tech.isPowerUpsVanish ? 0.25 : 0) + (tech.isStimulatedEmission ? 0.3 : 0) + tech.cancelCount * 0.012 + tech.duplicateChance + m.duplicateChance + tech.fieldDuplicate + tech.cloakDuplication + (tech.isAnthropicTech && tech.isDeathAvoidedThisLevel ? 0.5 : 0) + (tech.isFlankDuplication ? tech.flankDuplication/1000 : 0)),1.11)
+        return Math.min(Math.max(0 + (tech.isPowerUpsVanish ? 0.25 : 0) + (tech.isStimulatedEmission ? 0.3 : 0) + tech.cancelCount * 0.0115 + tech.duplicateChance + m.duplicateChance + tech.fieldDuplicate + tech.cloakDuplication + (tech.isAnthropicTech && tech.isDeathAvoidedThisLevel ? 0.5 : 0) + (tech.isFlankDuplication ? tech.flankDuplication/1000 : 0)),1.11)
     },
     isScaleMobsWithDuplication: false,
     maxDuplicationEvent() {
@@ -2819,9 +2819,9 @@ const tech = {
             frequency: 1,
             frequencyDefault: 1,
             allowed() {
-                return !tech.isZeno && !tech.isNoHeals && !tech.isPiezo && !tech.isRewindAvoidDeath && !tech.isTechDamage && !tech.isMutualism && !tech.isExoticParts && !tech.isArmoredConfig //&& !tech.isAmmoFromHealth && !tech.isRewindGun
+                return !tech.isZeno && !tech.isNoHeals && !tech.isPiezo && !tech.isRewindAvoidDeath && !tech.isTechDamage && !tech.isMutualism && !tech.isExoticParts && !tech.isArmoredConfig && !tech.isDeathCountdown //&& !tech.isAmmoFromHealth && !tech.isRewindGun
             },
-            requires: "not Zeno, ergodicity, piezoelectricity, CPT, antiscience, mutualism, exotic particles, armored config",
+            requires: "not Zeno, ergodicity, piezoelectricity, CPT, antiscience, mutualism, exotic particles, armored config, quantum Zeno effect",
             effect: () => {
                 m.health = 0
                 document.getElementById("health").style.display = "none"
@@ -4714,7 +4714,7 @@ const tech = {
         },
         {
             name: "futures exchange",
-            description: "clicking <strong style = 'font-size:150%;'>×</strong> to <strong>cancel</strong> a <strong class='color-f'>field</strong>, <strong class='color-m'>tech</strong>, or <strong class='color-g'>gun</strong><br>adds <strong>1.2%</strong> power up <strong class='color-dup'>duplication</strong> chance",
+            description: "clicking <strong style = 'font-size:150%;'>×</strong> to <strong>cancel</strong> a <strong class='color-f'>field</strong>, <strong class='color-m'>tech</strong>, or <strong class='color-g'>gun</strong><br>adds <strong>1.15%</strong> power up <strong class='color-dup'>duplication</strong> chance",
             maxCount: 1,
             count: 0,
             frequency: 1,
@@ -8448,6 +8448,44 @@ const tech = {
                 tech.flankDuplication = 0
             }
         },
+        {
+            name: "Newton-Raphson method",
+            description: "<span style = 'font-size:85%;'><strong>flank</strong> plasma moves much slower and turns much faster<br>but accelerates and loses turn speed over time</span>",
+            isGunTech: true,
+            maxCount: 1,
+            count: 0,
+            frequency: 2,
+            frequencyDefault: 2,
+            allowed() {
+                return tech.haveGunCheck("flank") && !tech.isFlankNoTurn
+            },
+            requires: "flank, not vector direction",
+            effect() {
+                tech.isFlankAccelerate = true;
+            },
+            remove() {
+                tech.isFlankAccelerate = false;
+            }
+        },
+        /*{
+            name: "vector direction",
+            description: "<strong>flank</strong> plasma no longer <strong>turns</strong><br>but deals <strong>150%</strong> more <strong class='color-d'>damage</strong>",
+            isGunTech: true,
+            maxCount: 1,
+            count: 0,
+            frequency: 2,
+            frequencyDefault: 2,
+            allowed() {
+                return tech.haveGunCheck("flank") && !tech.isFlankAccelerate
+            },
+            requires: "flank, not Newton-Raphson method",
+            effect() {
+                tech.isFlankNoTurn = true;
+            },
+            remove() {
+                tech.isFlankNoTurn = false;
+            }
+        },*/
         /*{
             name: "intersection",
             link: `<a target="_blank" href='https://en.wikipedia.org/wiki/Intersection_(geometry)' class="link">intersection</a>`,
@@ -8913,9 +8951,9 @@ const tech = {
             isNonRefundable: true,
             // isExperimentHide: true,
             allowed() {
-                return powerUps.research.count > 1 && m.fieldUpgrades[m.fieldMode].name === "molecular assembler"
+                return powerUps.research.count > 1 && (m.fieldUpgrades[m.fieldMode].name === "molecular assembler" || m.fieldUpgrades[m.fieldMode].name === "metascience")
             },
-            requires: "NOT EXPERIMENT MODE, molecular assembler",
+            requires: "NOT EXPERIMENT MODE, molecular assembler, metascience",
             effect: () => {
                 for (let i = 0; i < 2; i++) {
                     if (powerUps.research.count > 0) powerUps.research.changeRerolls(-1)
@@ -8939,9 +8977,9 @@ const tech = {
             isNonRefundable: true,
             // isExperimentHide: true,
             allowed() {
-                return powerUps.research.count > 2 && m.fieldUpgrades[m.fieldMode].name === "molecular assembler"
+                return powerUps.research.count > 2 && (m.fieldUpgrades[m.fieldMode].name === "molecular assembler" || m.fieldUpgrades[m.fieldMode].name === "metascience")
             },
-            requires: "NOT EXPERIMENT MODE, molecular assembler",
+            requires: "NOT EXPERIMENT MODE, molecular assembler, metascience",
             effect: () => {
                 for (let i = 0; i < 3; i++) {
                     if (powerUps.research.count > 0) powerUps.research.changeRerolls(-1)
@@ -12267,6 +12305,8 @@ const tech = {
     bulletSize: null,
     energySiphon: null,
     healthDrain: null,
+    isFlankNoTurn: null,
+    isFlankAccelerate: null,
     flankDuplication: null,
     isFlankDuplication: null,
     isFlankMineralization: null,

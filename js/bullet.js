@@ -4128,7 +4128,7 @@ const b = {
             x: Math.cos(angle)*20*speedMult,
             y: Math.sin(angle)*20*speedMult,
         }
-        bullet[me] = Bodies.polygon(flankPosition.x, flankPosition.y, 30, flankDeco & 1 ? 45 : (flankDeco & 2) ? 15 : 20, {
+        bullet[me] = Bodies.polygon(flankPosition.x, flankPosition.y, 30, flankDeco & 1 ? 45 : (flankDeco & 2) ? 15 : (flankDeco & 8) ? 66 : 20, {
             density: 0.00001, //  0.001 is normal density
             frictionAir: 0,
             classType: "bullet",
@@ -4140,6 +4140,7 @@ const b = {
             dontRender: true,
             ignore: [],
             history: [],
+            particles: [],
             ignoreBosses: false,
             turnSpeedMult: turnSpeedMult,
             damageMult: damageMult,
@@ -4147,6 +4148,7 @@ const b = {
             speedMult: speedMult,
             onEnd() {},
             do() {
+                if (tech.isFlankNoTurn) this.turnSpeedMult = 0
                 let nearest = [null, Infinity]
                 for (let victim of mob) {
                     if (!victim.isBadTarget && Vector.magnitude(Vector.sub(m.pos, victim.position)) < level.defaultZoom*1.3 && (!Matter.Query.ray(map,m.pos,victim.position).length || !Matter.Query.ray(map,this.position,victim.position).length) && victim.damageReduction && !this.ignore.includes(victim.id)) {
@@ -4159,8 +4161,10 @@ const b = {
                 if (nearest[0] != null) {
                     const sub = Vector.sub(nearest[0].position, this.position)
                     const angle2 = Math.atan2(this.velocity.y,this.velocity.x)
-                    const targetAngle = angle2+Math.max(Math.min(this.angleDifference(angle2, Math.atan2(sub.y,sub.x)),0.3*this.turnSpeedMult),-0.3*this.turnSpeedMult)
-                    Matter.Body.setVelocity(this, {x:Math.cos(targetAngle)*20*this.speedMult,y:Math.sin(targetAngle)*20*this.speedMult})
+                    const speedMult = this.speedMult+(tech.isFlankAccelerate*this.speedMult*16*(1-Math.pow((this.endCycle-simulation.cycle)/240,3)))
+                    const turnSpeedMult = this.turnSpeedMult-(tech.isFlankAccelerate*this.turnSpeedMult*(1-Math.pow((this.endCycle-simulation.cycle)/240,6)))
+                    const targetAngle = angle2+Math.max(Math.min(this.angleDifference(angle2, Math.atan2(sub.y,sub.x)),0.3*turnSpeedMult),-0.3*turnSpeedMult)
+                    Matter.Body.setVelocity(this, {x:Math.cos(targetAngle)*20*speedMult,y:Math.sin(targetAngle)*20*speedMult})
                 }
                 
                 const whom = Matter.Query.collides(this, mob)
@@ -4190,7 +4194,59 @@ const b = {
                 }
                 // visuals
                 this.history.push({x:this.position.x,y:this.position.y})
-                if (this.flankDeco & 1) {
+                if (this.flankDeco & 8) {
+                    for (let i=0;i<22;i++) {
+                        if (this.history[this.history.length-(2+i)] != null) {
+                            ctx.beginPath()
+                            ctx.moveTo(this.history[this.history.length-(1+i)].x,this.history[this.history.length-(1+i)].y)
+                            ctx.lineTo(this.history[this.history.length-(2+i)].x,this.history[this.history.length-(2+i)].y)
+                            ctx.lineWidth = (90-(i*4))
+                            ctx.strokeStyle = "rgba(127,0,255,1)"
+                            ctx.stroke()
+                        }
+                    }
+                    for (let i=0;i<14;i++) {
+                        if (this.history[this.history.length-(2+i)] != null) {
+                            ctx.beginPath()
+                            ctx.moveTo(this.history[this.history.length-(1+i)].x,this.history[this.history.length-(1+i)].y)
+                            ctx.lineTo(this.history[this.history.length-(2+i)].x,this.history[this.history.length-(2+i)].y)
+                            ctx.lineWidth = (60-(i*4))
+                            ctx.strokeStyle = "rgba(191,127,255,1)"
+                            ctx.stroke()
+                        }
+                    }
+                    for (let i=0;i<7;i++) {
+                        if (this.history[this.history.length-(2+i)] != null) {
+                            ctx.beginPath()
+                            ctx.moveTo(this.history[this.history.length-(1+i)].x,this.history[this.history.length-(1+i)].y)
+                            ctx.lineTo(this.history[this.history.length-(2+i)].x,this.history[this.history.length-(2+i)].y)
+                            ctx.lineWidth = (30-(i*4))
+                            ctx.strokeStyle = "rgba(255,255,255,1)"
+                            ctx.stroke()
+                        }
+                    }
+                    this.particles.push([this.position.x+(Math.random()*100)-50,this.position.y+(Math.random()*100)-50, 32])
+                    for (let i=0;i<this.particles.length;i++) {
+                        if (this.particles[i][2]>0) {
+                            ctx.beginPath()
+                            ctx.arc(this.particles[i][0],this.particles[i][1],Math.max(this.particles[i][2],0),0,2*Math.PI)
+                            ctx.fillStyle = "rgba(127,0,255,0.35)"
+                            ctx.fill()
+                            this.particles[i][2]--
+                        }
+                    }
+                } else if (this.flankDeco & 2) {
+                    for (let i=0;i<6;i++) {
+                        if (this.history[this.history.length-(2+i)] != null) {
+                            ctx.beginPath()
+                            ctx.moveTo(this.history[this.history.length-(1+i)].x,this.history[this.history.length-(1+i)].y)
+                            ctx.lineTo(this.history[this.history.length-(2+i)].x,this.history[this.history.length-(2+i)].y)
+                            ctx.lineWidth = (24.75-(i*4))
+                            ctx.strokeStyle = "rgba(127,0,255,1)"
+                            ctx.stroke()
+                        }
+                    }
+                } else if (this.flankDeco & 1) {
                     for (let i=0;i<16;i++) {
                         if (this.history[this.history.length-(2+i)] != null) {
                             ctx.beginPath()
@@ -4208,17 +4264,6 @@ const b = {
                             ctx.lineTo(this.history[this.history.length-(2+i)].x,this.history[this.history.length-(2+i)].y)
                             ctx.lineWidth = (33-(i*4))
                             ctx.strokeStyle = "rgba(255,255,255,1)"
-                            ctx.stroke()
-                        }
-                    }
-                } else if (this.flankDeco & 2) {
-                    for (let i=0;i<6;i++) {
-                        if (this.history[this.history.length-(2+i)] != null) {
-                            ctx.beginPath()
-                            ctx.moveTo(this.history[this.history.length-(1+i)].x,this.history[this.history.length-(1+i)].y)
-                            ctx.lineTo(this.history[this.history.length-(2+i)].x,this.history[this.history.length-(2+i)].y)
-                            ctx.lineWidth = (24.75-(i*4))
-                            ctx.strokeStyle = "rgba(127,0,255,1)"
                             ctx.stroke()
                         }
                     }
@@ -8285,11 +8330,11 @@ const b = {
                         this.performingTheFunny = false
                         this.aimCrouch = false
                     } else if (Matter.Query.ray(mob,m.pos,{x:m.pos.x+Math.cos(angle)*depth,y:m.pos.y+Math.sin(angle)*depth}).length) {
-                        const damageMult = 1 * (this.aimCrouch && tech.isFlankCrouchAim ? 0.66 : 1) * (tech.isFlankBig ? 2 : 1) * (tech.isFlankMineralization ? 0.6 : 1) * (tech.isFlankDuplication ? 0.6 : 1)
-                        const turnMult = 1 * (tech.isFlankBig ? 1.7 : 1)
-                        const speedMult = 1 * (tech.isFlankBig ? 1.7 : 1)
-                        const lifeMult = 1 * (tech.isFlankBig ? 1/1.7 : 1)
-                        const deco = (tech.isFlankBig * 1) | (0 * 2) // use bitwise or
+                        const damageMult = 1 * (this.aimCrouch && tech.isFlankCrouchAim ? 0.66 : 1) * (tech.isFlankBig ? 2 : 1) * (tech.isFlankMineralization ? 0.6 : 1) * (tech.isFlankDuplication ? 0.6 : 1) * (tech.isFlankNoTurn ? 2.5 : 1)
+                        const turnMult = 1 * (tech.isFlankBig ? 1.7 : 1) * (tech.isFlankAccelerate ? 3 : 1)
+                        const speedMult = 1 * (tech.isFlankBig ? 1.7 : 1) * (tech.isFlankAccelerate ? 1/3 : 1) * (tech.isFlankNoTurn ? 1.7 : 1)
+                        const lifeMult = 1 * (tech.isFlankBig ? 1/1.7 : 1) * (tech.isFlankNoTurn ? 1/1.7 : 1)
+                        const deco = ((tech.isFlankBig||tech.isFlankNoTurn) * 1) | (0 * 2) | (0 * 4) | ((tech.isFlankBig&&tech.isFlankNoTurn) * 8) // use bitwise or
                         this.performingTheFunny = false
                         this.aimCrouch = false
                         m.fireCDcycle = m.cycle + 60 * b.fireCDscale
