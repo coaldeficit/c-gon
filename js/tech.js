@@ -8448,7 +8448,7 @@ const tech = {
                 tech.flankDuplication = 0
             }
         },
-        {
+        /*{
             name: "Newton-Raphson method",
             description: "<span style = 'font-size:85%;'><strong>flank</strong> plasma moves much slower and turns much faster<br>but accelerates and loses turn speed over time</span>",
             isGunTech: true,
@@ -8466,8 +8466,8 @@ const tech = {
             remove() {
                 tech.isFlankAccelerate = false;
             }
-        },
-        /*{
+        },*/
+        {
             name: "vector direction",
             description: "<strong>flank</strong> plasma no longer <strong>turns</strong><br>but deals <strong>150%</strong> more <strong class='color-d'>damage</strong>",
             isGunTech: true,
@@ -8478,14 +8478,14 @@ const tech = {
             allowed() {
                 return tech.haveGunCheck("flank") && !tech.isFlankAccelerate
             },
-            requires: "flank, not Newton-Raphson method",
+            requires: "flank",
             effect() {
                 tech.isFlankNoTurn = true;
             },
             remove() {
                 tech.isFlankNoTurn = false;
             }
-        },*/
+        },
         /*{
             name: "intersection",
             link: `<a target="_blank" href='https://en.wikipedia.org/wiki/Intersection_(geometry)' class="link">intersection</a>`,
