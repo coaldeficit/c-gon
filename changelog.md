@@ -1,3 +1,5 @@
+# bugs that only show up after you're done and fairly confident something works fine (2026/12/02)
+- fixed uziBoss screwing up the game
 # flank rework (2026/11/29)
 - completely reworked flank and removed its previous tech
 - added 1 new field:

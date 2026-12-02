@@ -9827,7 +9827,6 @@ const spawn = {
                     });
                 }
             }
-            this.ringCooldown--
             ctx.lineWidth = 2
             ctx.fillStyle = this.fill
             ctx.strokeStyle = this.stroke
@@ -9858,10 +9857,11 @@ const spawn = {
                 for (let i=0;i<3;i++) {
                     let bulletAngle = (simulation.cycle/this.ringSpin)+i*(2*Math.PI)/3
                     ctx.beginPath()
-                    ctx.arc(this.position.x+Math.cos(bulletAngle)*192, this.position.y+Math.sin(bulletAngle)*192, this.ringCooldown*3, 0, 2 * Math.PI);
+                    ctx.arc(this.position.x+Math.cos(bulletAngle)*192, this.position.y+Math.sin(bulletAngle)*192, Math.max(0,this.ringCooldown*3), 0, 2 * Math.PI);
                     ctx.fill()
                 }
             }
+            this.ringCooldown--
             this.checkStatus();
         };
     },
