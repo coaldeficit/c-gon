@@ -1617,6 +1617,7 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
     document.getElementById("difficulty-select").value = localSettings.difficultyMode
     if (localSettings.isMobile === undefined) localSettings.isMobile = /android|mobi/i.test(navigator.userAgent)
     document.getElementById("mobile-mode").checked = localSettings.isMobile
+    document.getElementById("sound-settings").checked = localSettings.allowSounds
     setMobileUI(localSettings.isMobile)
 
     if (localSettings.fpsCapDefault === undefined) localSettings.fpsCapDefault = 'max'
@@ -1706,6 +1707,10 @@ document.getElementById("mobile-mode").addEventListener("input", () => {
     localSettings.isMobile = document.getElementById("mobile-mode").checked
     if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
     setMobileUI(localSettings.isMobile)
+});
+document.getElementById("sound-settings").addEventListener("input", () => {
+    localSettings.allowSounds = document.getElementById("sound-settings").checked
+    if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings)); //update local storage
 });
 
 document.getElementById("main-maps").addEventListener("input", () => {

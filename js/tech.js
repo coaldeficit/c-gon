@@ -10186,6 +10186,32 @@ const tech = {
         //     remove() {}
         // },
         {
+            name: "made in heaven",
+            description: "time accelerates<br>but not your person with it",
+            maxCount: 1,
+            count: 0,
+            frequency: 0,
+            isNonRefundable: true,
+            isJunk: true,
+            allowed() {
+                return true
+            },
+            requires: "",
+            effect() {
+                function mih(speed,tick) {
+                    let n = 0
+                    while (tick>5) {
+                        tick -= 5
+                        n++
+                    }
+                    if (n>0) requestAnimationFrame(()=>{simulation.timeSkip(n)})
+                    requestAnimationFrame(()=>{mih(speed+(0.0004*speed),tick+speed)})
+                }
+                requestAnimationFrame(()=>{mih(1,0)})
+            },
+            remove() {}
+        },
+        {
             name: "leash",
             description: "get constrained to your current position",
             maxCount: 1,
