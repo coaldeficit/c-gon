@@ -1616,6 +1616,7 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
     lore.setTechGoal()
     document.getElementById("difficulty-select").value = localSettings.difficultyMode
     if (localSettings.isMobile === undefined) localSettings.isMobile = /android|mobi/i.test(navigator.userAgent)
+    if (localSettings.allowSounds === undefined) localSettings.allowSounds = false
     document.getElementById("mobile-mode").checked = localSettings.isMobile
     document.getElementById("sound-settings").checked = localSettings.allowSounds
     setMobileUI(localSettings.isMobile)
@@ -1643,6 +1644,7 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
         loreCount: 0,
         isHuman: false,
         isMobile: false,
+        allowSounds: false,
         mapSettings: {
           main: true,
           modern: true,
