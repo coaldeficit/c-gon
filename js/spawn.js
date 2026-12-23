@@ -4996,10 +4996,10 @@ const spawn = {
         me.damageReduction = 0.5 / (tech.isScaleMobsWithDuplication ? 1 + tech.duplicationChance() : 1)
         me.startingDamageReduction = me.damageReduction
         me.isInvulnerable = false
-        me.nextHealthThreshold = 0.75
+        me.nextHealthThreshold = 0.5
         me.invulnerableCount = 0
         me.history = []
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 12; i++) {
             me.history.push({ x: me.position.x + i, y: me.position.y })
         }
         me.frictionStatic = 0;
@@ -5032,10 +5032,10 @@ const spawn = {
         me.blueMode = function () {
             this.color = `rgba(0,0,255,`//`rgba(255,0,200,`
             this.fill = this.color + '1)'
-            this.JumpDistance = 37 //adjust this number in the IF below
+            this.JumpDistance = 34 //adjust this number in the IF below
             let cycle = () => {
                 if (this.radius > 14) {
-                    if (m.alive && this.JumpDistance === 37) requestAnimationFrame(cycle);
+                    if (m.alive && this.JumpDistance === 34) requestAnimationFrame(cycle);
                     if (!simulation.paused && !simulation.isChoosing) {
                         const scale = 0.96;
                         Matter.Body.scale(this, scale, scale);
@@ -5048,8 +5048,8 @@ const spawn = {
         me.onDamage = function () {
             if (this.health < this.nextHealthThreshold) {
                 this.health = this.nextHealthThreshold - 0.01
-                this.nextHealthThreshold = Math.floor(this.health * 4) / 4 //0.75,0.5,0.25
-                this.invulnerableCount = 300
+                this.nextHealthThreshold = Math.floor(this.health * 2) / 2 //0.75,0.5,0.25
+                this.invulnerableCount = 240
                 this.isInvulnerable = true
                 this.damageReduction = 0
                 if (this.history.length < 200) for (let i = 0; i < 11; i++) this.history.unshift(this.history[0])
@@ -5145,7 +5145,7 @@ const spawn = {
                         powerUp.splice(close.index, 1);
                         this.health = 1 //heal to full
                         //add more segments to tail
-                        if (this.history.length < 200) for (let i = 0; i < 4; i++) this.history.unshift(this.history[0])
+                        if (this.history.length < 160) for (let i = 0; i < 2; i++) this.history.unshift(this.history[0])
                         //draw pickup for a single cycle
                         ctx.beginPath();
                         ctx.moveTo(this.position.x, this.position.y);
