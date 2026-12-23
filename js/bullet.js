@@ -2954,7 +2954,7 @@ const b = {
             //total 0.24 + 0.3 average
             dmg: 0.34 + 0.12 * tech.isDroneTeleport + 0.15 * tech.isDroneFastLook, //damage done in addition to the damage from momentum
             lookFrequency: (tech.isDroneFastLook ? 20 : 70) + Math.floor(17 * Math.random()),
-            endCycle: simulation.cycle + Math.floor((950 + 400 * Math.random()) * tech.isBulletsLastLonger * tech.droneCycleReduction) + 5 * RADIUS + Math.max(0, 150 - bullet.length),
+            endCycle: simulation.cycle + Math.floor((700 + 200 * Math.random()) * tech.isBulletsLastLonger * tech.droneCycleReduction) + 5 * RADIUS + Math.max(0, 150 - bullet.length),
             classType: "bullet",
             isDrone: true,
             collisionFilter: {
@@ -2995,7 +2995,7 @@ const b = {
                     const who = b.guns[b.activeGun]
                     if (who.name === "drones" && who.ammo > 0 && mob.length) {
                         b.drone({ x: this.position.x, y: this.position.y }, 0)
-                        if (Math.random() < 0.2) {
+                        if (Math.random() < 0.33) {
                             b.guns[b.activeGun].ammo--;
                             simulation.updateGunHUD();
                         }
@@ -3190,7 +3190,7 @@ const b = {
                     const who = b.guns[b.activeGun]
                     if (who.name === "drones" && who.ammo > 0 && mob.length) {
                         b.droneRadioactive({ x: this.position.x, y: this.position.y }, 0)
-                        if (Math.random() < 0.2) {
+                        if (Math.random() < 0.33) {
                             b.guns[b.activeGun].ammo--;
                             simulation.updateGunHUD();
                         }

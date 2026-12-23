@@ -1,8 +1,11 @@
-# priest mode (2026/12/13)
+# priest mode (202?/??/??)
 - added sound toggle to settings for some maps
 - added 2 new junk tech:
 - - made in heaven: time accelerates. unfortunately, not the person behind the screen
 - - yugioh: it has some sort of effect, but nobody will ever figure out what it is
+- drone repair now has a 33% chance to use ammo instead of 20%
+- reduced base drone durability
+- reduced likelyhood of getting large powerups from collider
 # bugs that only show up after you're done and fairly confident something works fine (2026/12/02)
 - fixed uziBoss screwing up the game
 # flank rework (2026/11/29)
