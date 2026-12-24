@@ -3749,7 +3749,7 @@ const m = {
                             m.energy -= 0.04;
                             b.iceIX(1)
                         } else if (tech.isDroneRadioactive) {
-                            const drain = 0.8 + (Math.max(bullet.length, 50) - 50) * 0.01
+                            const drain = 0.8 + (Math.max(bullet.length, 20) - 20) * 0.04
                             if (m.energy > drain) {
                                 m.energy -= drain
                                 b.droneRadioactive({ x: m.pos.x + 30 * Math.cos(m.angle) + 10 * (Math.random() - 0.5), y: m.pos.y + 30 * Math.sin(m.angle) + 10 * (Math.random() - 0.5) }, 25)
@@ -3757,7 +3757,7 @@ const m = {
                         } else {
                             //every bullet above 100 adds 0.005 to the energy cost per drone
                             //at 200 bullets the energy cost is 0.45 + 100*0.006 = 1.05
-                            const drain = (0.45 + (Math.max(bullet.length, 100) - 100) * 0.006) * tech.droneEnergyReduction
+                            const drain = (0.5 + (Math.max(bullet.length, 30) - 30) * 0.02) * tech.droneEnergyReduction
                             if (m.energy > drain) {
                                 m.energy -= drain
                                 b.drone()

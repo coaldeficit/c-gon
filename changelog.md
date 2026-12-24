@@ -8,6 +8,10 @@
 - reduced likelyhood of getting large powerups from collider
 - snakeBoss now only has 1 invulnerability phase, starts at much less length, moves slower while invulnerable, gains less length from eating power ups, and has decreased max length
 - reduced rainer acceleration
+- reduced drone damage
+- reduced piezoelectricity's energy gain from 2048 to 512
+- reduced pair production's energy gain from 200 to 100
+- increased energy per drone for molecular assembler when you have massive quantities of drones
 # bugs that only show up after you're done and fairly confident something works fine (2026/12/02)
 - fixed uziBoss screwing up the game
 # flank rework (2026/11/29)

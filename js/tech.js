@@ -2794,7 +2794,7 @@ const tech = {
         },
         {
             name: "piezoelectricity",
-            description: "<strong>colliding</strong> with mobs gives you <strong>2048</strong> <strong class='color-f'>energy</strong>", //<br>reduce <strong class='color-harm'>harm</strong> by <strong>15%</strong>
+            description: "<strong>colliding</strong> with mobs gives you <strong>512</strong> <strong class='color-f'>energy</strong>", //<br>reduce <strong class='color-harm'>harm</strong> by <strong>15%</strong>
             maxCount: 1,
             count: 0,
             frequency: 1,
@@ -8921,7 +8921,7 @@ const tech = {
         // },
         {
             name: "pair production",
-            description: "picking up a <strong>power up</strong> gives you <strong>200</strong> <strong class='color-f'>energy</strong>",
+            description: "picking up a <strong>power up</strong> gives you <strong>100</strong> <strong class='color-f'>energy</strong>",
             isFieldTech: true,
             maxCount: 1,
             count: 0,

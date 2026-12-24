@@ -2952,7 +2952,7 @@ const b = {
             restitution: 1,
             density: 0.0005, //  0.001 is normal density
             //total 0.24 + 0.3 average
-            dmg: 0.34 + 0.12 * tech.isDroneTeleport + 0.15 * tech.isDroneFastLook, //damage done in addition to the damage from momentum
+            dmg: 0.27 + 0.12 * tech.isDroneTeleport + 0.15 * tech.isDroneFastLook, //damage done in addition to the damage from momentum
             lookFrequency: (tech.isDroneFastLook ? 20 : 70) + Math.floor(17 * Math.random()),
             endCycle: simulation.cycle + Math.floor((650) * tech.isBulletsLastLonger * tech.droneCycleReduction) + 5 * RADIUS + Math.max(0, 150 - bullet.length),
             classType: "bullet",
@@ -3202,7 +3202,7 @@ const b = {
                 this.radioRadius = this.radioRadius * 0.993 + 0.007 * this.maxRadioRadius //smooth radius towards max
                 //aoe damage to player
                 if (Vector.magnitude(Vector.sub(player.position, this.position)) < this.radioRadius) {
-                    const DRAIN = tech.isRadioactiveResistance ? 0.002 * 0.25 : 0.002
+                    const DRAIN = tech.isRadioactiveResistance ? 0.003 * 0.25 : 0.003
                     if (m.energy > DRAIN) {
                         if (m.immuneCycle < m.cycle) m.energy -= DRAIN
                     } else {
@@ -3213,7 +3213,7 @@ const b = {
                 //aoe damage to mobs
                 for (let i = 0, len = mob.length; i < len; i++) {
                     if (Vector.magnitude(Vector.sub(mob[i].position, this.position)) < this.radioRadius + mob[i].radius) {
-                        let dmg = (0.12 + 0.04 * tech.isFastDrones) * m.dmgScale * tech.droneRadioDamage //neutron bombs  dmg = 0.09
+                        let dmg = (0.095 + 0.04 * tech.isFastDrones) * m.dmgScale * tech.droneRadioDamage //neutron bombs  dmg = 0.09
                         if (Matter.Query.ray(map, mob[i].position, this.position).length > 0) dmg *= 0.25 //reduce damage if a wall is in the way
                         if (mob[i].shield) dmg *= 3 // to make up for the /5 that shields normally take
                         mob[i].damage(dmg);
@@ -3599,6 +3599,7 @@ const b = {
                     } else {
                         Matter.Body.setPosition(this, Vector.add(Vector.add(rotate, this.target.velocity), this.target.position))
                     }
+                    if (!this.target.foamUnstopped) {
                     if (this.target.isBoss) {
                         if (this.target.speed > 8) Matter.Body.setVelocity(this.target, Vector.mult(this.target.velocity, 0.98))
                     } else {
@@ -3606,6 +3607,7 @@ const b = {
                     }
 
                     Matter.Body.setAngularVelocity(this.target, this.target.angularVelocity * 0.9);
+                    }
                     // Matter.Body.setAngularVelocity(this.target, this.target.angularVelocity * 0.9)
                     if (this.target.isShielded) {
                         this.target.damage(m.dmgScale * this.damage, true); //shield damage bypass

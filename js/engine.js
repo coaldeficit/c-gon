@@ -152,7 +152,7 @@ function collisionChecks(event) {
                             simulation.trails()
                             simulation.makeTextLog(`simulation.amplitude <span class='color-symbol'>=</span> ${Math.random()}`);
                         }
-                        if (tech.isPiezo) m.energy += 20.48;
+                        if (tech.isPiezo) m.energy += 5.12;
                         if (tech.isStimulatedEmission) powerUps.ejectTech()
                         if (tech.isExplodeContact) b.explosion(m.pos, 450);
                         if (mob[k].onHit) mob[k].onHit();
