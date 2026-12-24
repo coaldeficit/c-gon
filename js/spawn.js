@@ -7753,7 +7753,7 @@ const spawn = {
     rainer(x, y, radius = 60) {
         mobs.spawn(x, y, 5, radius, "rgb(255,226,138)");
         let me = mob[mob.length - 1];
-        me.accelMag = 0.002 * simulation.accelScale;
+        me.accelMag = 0.0014 * simulation.accelScale;
         me.frictionStatic = 0;
         me.friction = 0;
         me.frictionAir = 0.02;

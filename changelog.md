@@ -7,6 +7,7 @@
 - reduced base drone durability
 - reduced likelyhood of getting large powerups from collider
 - snakeBoss now only has 1 invulnerability phase, starts at much less length, moves slower while invulnerable, gains less length from eating power ups, and has decreased max length
+- reduced rainer acceleration
 # bugs that only show up after you're done and fairly confident something works fine (2026/12/02)
 - fixed uziBoss screwing up the game
 # flank rework (2026/11/29)
