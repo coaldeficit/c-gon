@@ -271,7 +271,7 @@ const tech = {
         if (tech.isVerlet) dmg *= 2.5
         if (tech.isAperture) dmg *= (1.4 + (0.8 * Math.sin(m.cycle * 0.01)))
         if (tech.isDepolarization && m.lastKillCycle + (240-tech.isRepolarization) < m.cycle) dmg *= 2.25
-        if (tech.isAntiunitary) dmg *= 1 + (tech.antiunitaryRealityCount*0.04)
+        if (tech.isAntiunitary) dmg *= 1 + (tech.antiunitaryRealityCount*0.06)
         if (tech.isQuantumTunnel && tech.isFlipFlopOn && simulation.isTimeSkipping) dmg *= 2.5
         if (tech.isDivisor && b.activeGun !== undefined && b.activeGun !== null && b.guns[b.activeGun].ammo % 3 === 0) dmg *= 1.9
         if (tech.isMechatronics) dmg *= 1 + tech.isMechatronics
@@ -3732,6 +3732,7 @@ const tech = {
             allowed() { return true },
             requires: "",
             isAltRealityTech: true,
+            isBadRandomOption: true,
             effect() {
                 tech.isImmortal = true;
             },
@@ -3830,7 +3831,7 @@ const tech = {
         {
             name: "antiunitary transformation",
             descriptionFunction() {
-                return "upon entering an <strong class='alt'>alternate reality</strong><br>increase your <strong class='color-d'>damage</strong> by <strong>4%</strong> <em>(" + (tech.antiunitaryRealityCount*4) + "%)</em>"
+                return "upon entering an <strong class='alt'>alternate reality</strong><br>increase your <strong class='color-d'>damage</strong> by <strong>6%</strong> <em>(" + (tech.antiunitaryRealityCount*4) + "%)</em>"
             },
             maxCount: 1,
             count: 0,

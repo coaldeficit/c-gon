@@ -492,6 +492,10 @@ const m = {
                     }
                 }, (i + 1) * swapPeriod);
             }
+            // try to remove it again for good measure incase it returns
+            for (let i = 0; i < tech.tech.length; i++) {
+                if (tech.tech[i].name === "quantum immortality") tech.removeTech(i)
+            }
             setTimeout(function() {
                 simulation.wipe = function() { //set wipe to normal
                     ctx.clearRect(0, 0, canvas.width, canvas.height);

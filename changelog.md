@@ -12,6 +12,7 @@
 - reduced piezoelectricity's energy gain from 2048 to 512
 - reduced pair production's energy gain from 200 to 100
 - increased energy per drone for molecular assembler when you have massive quantities of drones
+- buffed antiunitary transformation to increasing damage per alt reality by 6% instead of 4%
 # bugs that only show up after you're done and fairly confident something works fine (2026/12/02)
 - fixed uziBoss screwing up the game
 # flank rework (2026/11/29)
